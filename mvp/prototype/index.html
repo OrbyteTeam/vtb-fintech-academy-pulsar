@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>115-Навигатор — прототип</title>
+  <meta name="description" content="Кликабельный прототип «115-Навигатор»: разбор запроса банка по 115-ФЗ/161-ФЗ, чек-лист пакета, трекер сроков, заявление в МВК и страж уведомлений для банка. Синтетические данные.">
+  <link rel="stylesheet" href="styles.css?v=13">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar__inner">
+      <a class="brand" href="#/start" aria-label="115-Навигатор, на старт">
+        <span class="brand__mark" aria-hidden="true">115</span>
+        <span><b>115-Навигатор</b><small>запрос банка → пакет → сроки → МВК</small></span>
+      </a>
+      <nav class="modes" aria-label="Режим">
+        <a href="#/start" class="mode" data-mode="client">Клиенту: ИП и микробизнес</a>
+        <a href="#/guard" class="mode" data-mode="bank">Для банка: страж уведомлений</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="demo-banner" role="note">
+    <div class="wrap"><b>Демо на синтетических данных; в MVP извлечение выполняет on-prem LLM.</b>
+      Здесь работают детерминированные правила и регулярные выражения прямо в браузере — текст никуда не отправляется. Прототип не является юридической консультацией.</div>
+  </div>
+
+  <main class="wrap" id="main">
+    <ol class="stepper" id="stepper" aria-label="Шаги для клиента">
+      <li><a href="#/start" data-step="start"><span class="n">1</span><span class="t">Запрос</span></a></li>
+      <li><a href="#/card" data-step="card"><span class="n">2</span><span class="t">Карточка</span></a></li>
+      <li><a href="#/package" data-step="package"><span class="n">3</span><span class="t">Пакет</span></a></li>
+      <li><a href="#/deadlines" data-step="deadlines"><span class="n">4</span><span class="t">Сроки</span></a></li>
+      <li><a href="#/mvk" data-step="mvk"><span class="n">5</span><span class="t">Заявление в МВК</span></a></li>
+    </ol>
+
+    <!-- 1. Старт -->
+    <section class="view" id="view-start" aria-labelledby="h-start">
+      <div class="grid-2">
+        <div class="card">
+          <h1 id="h-start">Вставьте текст запроса или уведомления банка</h1>
+          <p class="muted">Подойдёт запрос документов, уведомление о приостановке или об отказе в операции — от любого банка. Или возьмите синтетический пример:</p>
+          <div class="samples" id="samples"></div>
+          <label class="field" for="req-text"><span>Текст запроса / уведомления</span></label>
+          <textarea id="req-text" placeholder="Скопируйте сюда текст из интернет-банка, письма или PDF…"></textarea>
+          <div class="actions" style="margin-top:12px">
+            <button class="btn btn--primary" id="btn-parse" type="button">Разобрать запрос →</button>
+            <button class="btn" id="btn-clear" type="button">Очистить</button>
+            <span class="small muted" id="parse-msg" role="status"></span>
+          </div>
+        </div>
+        <div class="stack">
+          <div class="card card--flat">
+            <h3>Что сделает навигатор</h3>
+            <ol class="small" style="padding-left:18px;margin:0">
+              <li><b>Карточка</b>: вид меры, норма закона, перечень документов, срок, последствия.</li>
+              <li><b>Пакет</b>: чек-лист строго по запросу, процент готовности, подсказки.</li>
+              <li><b>Сроки</b>: таймлайн в рабочих днях — 5 / 7 / 20 по 115-ФЗ.</li>
+              <li><b>МВК</b>: черновик заявления в межведомственную комиссию при Банке России.</li>
+            </ol>
+          </div>
+          <div class="card card--flat small">
+            <h3>Граница сервиса</h3>
+            <p>Работаем только с тем, что банк уже раскрыл клиенту. Не угадываем «настоящую причину» и не советуем, как обойти контроль. Пояснения — только из фактов и документов клиента.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2–5. Сцены клиента (рендерит app.js) -->
+    <section class="view" id="view-card" aria-label="Карточка запроса"></section>
+    <section class="view" id="view-package" aria-label="Чек-лист пакета"></section>
+    <section class="view" id="view-deadlines" aria-label="Трекер сроков"></section>
+    <section class="view" id="view-mvk" aria-label="Заявление в МВК"></section>
+
+    <!-- 6. Страж уведомлений -->
+    <section class="view" id="view-guard" aria-labelledby="h-guard">
+      <div class="view-head">
+        <div>
+          <div class="eyebrow">Для банка · исходящие уведомления</div>
+          <h1 id="h-guard">Страж уведомлений</h1>
+          <p>Проверка текста уведомления об ограничении перед отправкой клиенту: обязательные элементы по письмам Банка России ИН-01-59/98 и ИН-03-59/11 и запрещённые элементы по ст. 4 и п. 6 ст. 7 115-ФЗ.</p>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="samples" id="guard-samples" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
+          <label class="field" for="guard-text"><span>Текст уведомления</span></label>
+          <textarea id="guard-text" placeholder="Вставьте черновик уведомления клиенту…" style="min-height:260px"></textarea>
+          <div class="actions" style="margin-top:12px">
+            <button class="btn btn--primary" id="btn-guard" type="button">Проверить уведомление</button>
+            <button class="btn" id="btn-guard-clear" type="button">Очистить</button>
+          </div>
+        </div>
+        <div class="card" id="guard-result">
+          <p class="muted">Здесь появится светофор и список замечаний.</p>
+        </div>
+      </div>
+      <div class="card hidden" id="guard-marked-card">
+        <h3>Текст с разметкой</h3>
+        <p class="small muted">Зелёным — найденные обязательные элементы, красным — то, что раскрывать нельзя.</p>
+        <pre class="marked" id="guard-marked"></pre>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <span>Pulsar · Академия Финтеха 2026 · прототип, синтетические данные</span>
+      <span>Нормы приведены для ориентира — сверяйте с актуальной редакцией</span>
+    </div>
+  </footer>
+
+  <input type="file" id="file-input" multiple hidden>
+  <script src="app.js?v=13"></script>
+</body>
+</html>
