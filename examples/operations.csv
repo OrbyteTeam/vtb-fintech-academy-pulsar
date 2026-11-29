@@ -1,0 +1,3 @@
+﻿external_id;number;date;amount;currency;counterparty;inn
+demo-52;52;2026-11-20;150000.00;RUB;ООО Демо-поставка (синтетика);
+demo-99;99;2026-09-20;90000.00;RUB;ООО Другой поставщик (синтетика);

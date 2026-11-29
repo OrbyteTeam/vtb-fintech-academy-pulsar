@@ -1,3 +1,12 @@
 .DS_Store
 research/raw/*.html
 *.tmp
+
+.venv/
+__pycache__/
+*.py[cod]
+.env
+var/
+dist/
+*.sqlite3*
+.pytest_cache/
